@@ -6,6 +6,9 @@
 -- NOT re-trigger it, matching the old exec-once semantics).
 
 hl.on("hyprland.start", function()
+	hl.exec_cmd(
+		'systemctl --user is-active --quiet dotfiles-sync.service || bash "$HOME/dotfiles/scripts/dotsync.sh" login'
+	)
 	hl.exec_cmd("nm-applet --indicator")
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd('bash "$HOME/dotfiles/scripts/hyprpaper-state.sh" start')

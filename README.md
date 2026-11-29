@@ -9,7 +9,11 @@ third-party components.
 
 ## Dotfiles sync
 
-For a checkout at `~/dotfiles`, enable sync from a running Hyprland session:
+At startup, Hyprland fetches `origin/master` and fast-forwards a clean
+checkout at `~/dotfiles`. It doesn't commit or push local edits at startup.
+
+To also publish tracked edits at logout, enable the optional user service
+from a running Hyprland session:
 
 ```sh
 systemctl --user enable --now "$HOME/dotfiles/scripts/dotfiles-sync.service"

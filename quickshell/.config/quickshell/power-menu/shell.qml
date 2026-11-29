@@ -15,30 +15,17 @@ ShellRoot {
     readonly property string fontFamily: "JetBrainsMono Nerd Font Propo"
     readonly property color accent: Theme.accent
     readonly property var actions: [
-        { label: "Shutdown", key: Qt.Key_S, hint: "S", icon: "\uf011", command: [Quickshell.env("HOME") + "/dotfiles/scripts/pre_poweroff.sh"], confirm: true },
-        { label: "Reboot", key: Qt.Key_R, hint: "R", icon: "\uf021", command: ["systemctl", "reboot"], confirm: true },
+        { label: "Shutdown", key: Qt.Key_S, hint: "S", icon: "\uf011", command: [Quickshell.env("HOME") + "/dotfiles/scripts/pre_poweroff.sh"] },
+        { label: "Reboot", key: Qt.Key_R, hint: "R", icon: "\uf021", command: ["systemctl", "reboot"] },
         { label: "Suspend", key: Qt.Key_U, hint: "U", icon: "\uf186", command: ["systemctl", "suspend"] },
-        { label: "Log Out", key: Qt.Key_E, hint: "E", icon: "\uf08b", command: ["hyprctl", "dispatch", "hl.dsp.exit()"], confirm: true },
+        { label: "Log Out", key: Qt.Key_E, hint: "E", icon: "\uf08b", command: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
         { label: "Lock Screen", key: Qt.Key_L, hint: "L", icon: "\uf023", command: ["loginctl", "lock-session"] }
     ]
     property int selectedIndex: actions.length - 1
-    property var pendingAction: null
-    property bool confirmSelected: false
 
     function runAction(action): void {
         Quickshell.execDetached(action.command);
         Qt.quit();
-    }
-
-    function choose(index: int): void {
-        selectedIndex = index;
-        const action = actions[index];
-        if (action.confirm) {
-            confirmSelected = false;
-            pendingAction = action;
-        } else {
-            runAction(action);
-        }
     }
 
     function handleKey(event): void {
@@ -47,47 +34,14 @@ ShellRoot {
         const right = event.key === Qt.Key_Right;
         if (event.key === Qt.Key_Escape) {
             Palette.dismissFromKeyboard();
-        } else if (pendingAction) {
-            if (left || right)
-                confirmSelected = right;
-            else if (enter && !event.isAutoRepeat) {
-                if (confirmSelected)
-                    runAction(pendingAction);
-                else
-                    pendingAction = null;
-            }
         } else if (left || right) {
             selectedIndex = (selectedIndex + (left ? -1 : 1) + actions.length) % actions.length;
         } else if (!event.isAutoRepeat) {
             const index = enter ? selectedIndex : actions.findIndex(action => action.key === event.key);
             if (index >= 0)
-                choose(index);
+                runAction(actions[index]);
         }
         event.accepted = true;
-    }
-
-    component ConfirmButton: Button {
-        id: button
-        property bool selected: false
-
-
-        implicitWidth: implicitContentWidth + leftPadding + rightPadding
-        implicitHeight: 40
-        focusPolicy: Qt.NoFocus
-        font { family: root.fontFamily; pixelSize: Theme.menuBodyFontSize }
-        background: SelectionOutline {
-            radius: 8
-            strokeWidth: button.selected ? 1.25 : 1
-            color: button.down ? Theme.surface("#3c393f") : button.hovered ? Theme.surface("#33343d") : Theme.surface("#282930")
-            borderColor: button.selected ? root.accent : Theme.surface("#3b3c45")
-        }
-        contentItem: Text {
-            text: button.text
-            font: button.font
-            color: Theme.menuText(button.selected)
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-        }
     }
 
     PanelWindow {
@@ -125,23 +79,11 @@ ShellRoot {
                 ColumnLayout {
                     id: content
                     anchors { top: parent.top; left: parent.left; right: parent.right; margins: 20 }
-                    spacing: 16
-
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: root.pendingAction !== null
-                        text: root.pendingAction ? root.pendingAction.label + "?" : ""
-                        font { family: root.fontFamily; pixelSize: Theme.menuTitleFontSize; bold: true }
-                        color: Theme.foreground
-                        style: Text.Outline
-                        styleColor: Theme.background
-                    }
 
                     RowLayout {
                         Layout.fillWidth: true
                         uniformCellSizes: true
                         spacing: 18
-                        visible: !root.pendingAction
 
                         Repeater {
                             model: root.actions
@@ -160,8 +102,8 @@ ShellRoot {
                                 text: modelData.label
                                 focusPolicy: Qt.NoFocus
                                 hoverEnabled: true
-                                onHoveredChanged: if (hovered && !root.pendingAction) root.selectedIndex = index
-                                onClicked: root.choose(index)
+                                onHoveredChanged: if (hovered) root.selectedIndex = index
+                                onClicked: root.runAction(modelData)
                                 background: null
 
                                 contentItem: Rectangle {
@@ -212,27 +154,6 @@ ShellRoot {
                                     }
                                 }
                             }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: Math.min(320, content.width)
-                        visible: root.pendingAction !== null
-                        spacing: 8
-
-                        ConfirmButton {
-                            Layout.fillWidth: true
-                            text: "Cancel"
-                            selected: !root.confirmSelected
-                            onClicked: root.pendingAction = null
-                        }
-
-                        ConfirmButton {
-                            Layout.fillWidth: true
-                            text: root.pendingAction?.label ?? "Confirm"
-                            selected: root.confirmSelected
-                            onClicked: if (root.pendingAction) root.runAction(root.pendingAction)
                         }
                     }
 
