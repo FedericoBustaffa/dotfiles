@@ -111,10 +111,16 @@ Scope {
     component NotificationCard: Rectangle {
         id: card
         required property Notification entry
+        property bool selected: false
+        readonly property string connectivityGlyph: entry?.appName !== "Connectivity" ? ""
+            : entry.appIcon === "bluetooth" ? "󰂯"
+            : entry.appIcon === "network-wireless" ? "󰖩" : ""
         implicitHeight: content.implicitHeight + 20
         radius: 10
         color: Theme.raised
-        border.color: entry?.urgency === NotificationUrgency.Critical ? Theme.errorText : Theme.outline
+        border.color: selected ? Theme.accent
+            : entry?.urgency === NotificationUrgency.Critical ? Theme.errorText : Theme.outline
+        border.width: selected ? 2 : 1
 
         ColumnLayout {
             id: content
@@ -140,12 +146,25 @@ Scope {
 
             RowLayout {
                 Layout.fillWidth: true
+                Rectangle {
+                    visible: !!card.connectivityGlyph
+                    Layout.preferredWidth: 52
+                    Layout.preferredHeight: 52
+                    radius: 10
+                    color: Theme.dockHover
+                    CenteredGlyph {
+                        text: card.connectivityGlyph
+                        color: Theme.accent
+                        font.pixelSize: 32
+                    }
+                }
                 Image {
-                    visible: status === Image.Ready
+                    visible: !card.connectivityGlyph && status === Image.Ready
                     Layout.preferredWidth: 36
                     Layout.preferredHeight: 36
                     fillMode: Image.PreserveAspectFit
-                    source: card.entry?.image || (card.entry?.appIcon ? Quickshell.iconPath(card.entry.appIcon, true) : "")
+                    source: card.connectivityGlyph ? "" : card.entry?.image
+                        || (card.entry?.appIcon ? Quickshell.iconPath(card.entry.appIcon, true) : "")
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -235,6 +254,36 @@ Scope {
             property string returnQuery: ""
             anchors.fill: parent
             focus: true
+            function selectRelative(step) {
+                if (!list.count) return;
+                list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + step));
+                list.positionViewAtIndex(list.currentIndex, ListView.Contain);
+            }
+            function clearAll() {
+                center.history.slice().forEach(item => item.dismiss());
+            }
+            Connections {
+                target: center
+                function onOpenedChanged() {
+                    if (!center.opened) return;
+                    overlay.forceActiveFocus();
+                    list.currentIndex = list.count ? 0 : -1;
+                    if (list.count) list.positionViewAtBeginning();
+                }
+            }
+            Keys.onUpPressed: if (center.opened) selectRelative(-1)
+            Keys.onDownPressed: if (center.opened) selectRelative(1)
+            Keys.onSpacePressed: event => {
+                if (!center.opened) return;
+                event.accepted = true;
+                if (!event.isAutoRepeat) list.currentItem?.entry?.dismiss();
+            }
+            Keys.onPressed: event => {
+                if (!center.opened || event.key !== Qt.Key_X
+                    || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return;
+                event.accepted = true;
+                if (!event.isAutoRepeat) clearAll();
+            }
             Keys.onEscapePressed: {
                 if (!center.opened) return;
                 returnQuery = center.paletteQuery;
@@ -301,7 +350,7 @@ Scope {
                         ActionButton {
                             text: "Clear all"
                             enabled: center.count > 0
-                            onClicked: center.history.slice().forEach(item => item.dismiss())
+                            onClicked: overlay.clearAll()
                         }
                         ActionButton {
                             text: "×"
@@ -320,6 +369,7 @@ Scope {
                         delegate: NotificationCard {
                             required property Notification modelData
                             entry: modelData
+                            selected: ListView.isCurrentItem
                             width: list.width - 8
                         }
                     }

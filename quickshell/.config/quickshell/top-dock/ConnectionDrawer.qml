@@ -60,9 +60,6 @@ Item {
                 hoverEnabled: true
                 enabled: !root.busy && modelData.available !== false
                 Accessible.name: (modelData.active ? "Disconnect from " : "Connect to ") + modelData.name
-                ToolTip.visible: hovered && enabled
-                ToolTip.delay: 500
-                ToolTip.text: modelData.active ? "Disconnect" : "Connect"
                 onClicked: root.actionRequested(modelData)
                 background: Rectangle {
                     anchors.fill: parent
