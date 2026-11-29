@@ -47,6 +47,7 @@ ShellRoot {
     }
     property string profileError: ""
     property var savedNetworks: []
+    property string savedNetworksJson: ""
     property string networkError: ""
     property string bluetoothError: ""
     property QtObject pendingBluetooth: null
@@ -99,7 +100,35 @@ ShellRoot {
                 && device.state !== BluetoothDeviceState.Disconnecting, device: device }))
         .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name))
 
+    property var connectedWifi: null
+    property var connectedBluetooth: null
+
+    function notifyConnectionChanges(previous, current, kind, icon) {
+        if (previous === null) return;
+        for (const [id, name] of Object.entries(previous)) {
+            if (!(id in current))
+                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "-i", icon, "--", kind + " disconnected", name]);
+        }
+        for (const [id, name] of Object.entries(current)) {
+            if (!(id in previous))
+                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "-i", icon, "--", kind + " connected", name]);
+        }
+    }
+
+    function updateBluetoothNotifications() {
+        const active = {};
+        for (const entry of savedBluetooth) {
+            if (entry.active) active[entry.device.address] = entry.name;
+        }
+        notifyConnectionChanges(connectedBluetooth, active, "Bluetooth", "bluetooth");
+        connectedBluetooth = active;
+    }
+
+    onSavedBluetoothChanged: if (connectedBluetooth !== null) updateBluetoothNotifications()
+    Timer { interval: 3000; running: true; onTriggered: root.updateBluetoothNotifications() }
+
     function refreshNetworks() { networkList.running = true; }
+    Timer { interval: 3000; repeat: true; running: true; triggeredOnStart: true; onTriggered: root.refreshNetworks() }
     Process {
         id: networkList
         command: ["python", root.siblingConfig("network-manager") + "/network.py", "quick-connections"]
@@ -107,9 +136,17 @@ ShellRoot {
             onStreamFinished: {
                 try {
                     const data = JSON.parse(text);
-                    root.savedNetworks = Array.isArray(data) ? data : [];
-                    if (data.error) root.networkError = data.error;
-                } catch (_) { root.savedNetworks = []; }
+                    if (Array.isArray(data) && root.savedNetworksJson !== text) {
+                        root.savedNetworksJson = text;
+                        root.savedNetworks = data;
+                        const active = {};
+                        for (const entry of data) {
+                            if (entry.wifi && entry.active) active[entry.uuid] = entry.name;
+                        }
+                        root.notifyConnectionChanges(root.connectedWifi, active, "Wi-Fi", "network-wireless");
+                        root.connectedWifi = active;
+                    } else if (data?.error) root.networkError = data.error;
+                } catch (_) { root.networkError = "Could not read saved networks."; }
             }
         }
     }
@@ -394,7 +431,6 @@ ShellRoot {
                     triggerHovered: bluetoothButton.visible && bluetoothButton.hovered
                     blocked: dockPanel.yieldsTo(bluetoothQuick)
                     entries: root.savedBluetooth
-                    activeColor: Theme.dockIcons.bluetooth
                     busy: !!root.pendingBluetooth
                     error: root.bluetoothError
                     message: root.bluetoothAdapter?.enabled ? "No saved devices" : "Bluetooth is off"
@@ -414,12 +450,6 @@ ShellRoot {
                         root.networkError = "";
                         networkConnect.exec(["nmcli", "--wait", "20", "connection",
                             entry.active ? "down" : "up", "uuid", entry.uuid]);
-                    }
-                    Timer {
-                        interval: 2000
-                        repeat: true
-                        running: networkQuick.engaged
-                        onTriggered: root.refreshNetworks()
                     }
                 }
                 DockReadout {

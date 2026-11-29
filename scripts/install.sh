@@ -73,6 +73,7 @@ cli_pkgs=(
     prettier
     pyright
     quickshell
+    libnotify
     marksman
     biome
     stylua

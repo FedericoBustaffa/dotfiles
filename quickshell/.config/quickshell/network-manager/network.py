@@ -194,6 +194,9 @@ def quick_connections(client):
     active = {connection.get_uuid() for connection in client.get_active_connections()
               if connection.get_state() == NM.ActiveConnectionState.ACTIVATED}
     wifi_enabled = client.wireless_get_enabled()
+    wifi_devices = [device for device in client.get_devices() if isinstance(device, NM.DeviceWifi)]
+    available_wifi = {profile.get_uuid() for device in wifi_devices
+                      for profile in device.get_available_connections()}
     rows = []
     for profile in client.get_connections():
         setting = profile.get_setting_connection()
@@ -202,9 +205,21 @@ def quick_connections(client):
             continue
         uuid = setting.get_uuid()
         connected = uuid in active
+        is_wifi = kind == "802-11-wireless"
+        # Do not offer profiles tied to a different Wi-Fi adapter.
+        if is_wifi and not connected and not any(device.connection_valid(profile) for device in wifi_devices):
+            continue
         if connected or setting.get_timestamp():
-            rows.append(dict(name=setting.get_id(), uuid=uuid, active=connected,
-                             available=kind != "802-11-wireless" or wifi_enabled))
+            name = setting.get_id()
+            if is_wifi:
+                wireless = profile.get_setting_wireless()
+                ssid_bytes = wireless.get_ssid() if wireless else None
+                ssid = ssid_bytes.get_data().decode("utf-8", errors="replace") if ssid_bytes else ""
+                suffix = name[len(ssid) + 1:]
+                if ssid and name.startswith(ssid + " ") and suffix.isdecimal():
+                    name = ssid
+            rows.append(dict(name=name, uuid=uuid, active=connected, wifi=is_wifi,
+                             available=connected or not is_wifi or (wifi_enabled and uuid in available_wifi)))
     return sorted(rows, key=lambda row: (not row["active"], row["name"].casefold()))
 
 

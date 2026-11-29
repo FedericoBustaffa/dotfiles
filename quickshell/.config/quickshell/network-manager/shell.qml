@@ -27,10 +27,11 @@ ShellRoot {
     property string pendingRequest: ""
 
     function submit(verb, device, ap, extra) {
-        if (operation.running) return;
+        if (operation.running || root.pendingRequest) return;
         root.message = "";
         root.pendingRequest = JSON.stringify(Object.assign({ verb: verb, device: device?.path, ap: ap?.path }, extra ?? {}));
-        operation.running = true;
+        // Let the clicked delegate finish handling the event before disabling it.
+        Qt.callLater(() => { operation.running = true; });
     }
 
     function connectTo(network) {
@@ -63,7 +64,8 @@ ShellRoot {
             try {
                 const result = JSON.parse(statusOutput.text);
                 if (code !== 0 || result.error) throw new Error(result.error || "Could not read network status.");
-                if (root.snapshotJson !== statusOutput.text) {
+                if (!operation.running && !root.pendingRequest && !root.passwordNetwork
+                    && root.snapshotJson !== statusOutput.text) {
                     const selected = networks.currentItem?.modelData;
                     const wasFocused = networks.activeFocus;
                     root.snapshotJson = statusOutput.text;
@@ -95,13 +97,23 @@ ShellRoot {
             root.pendingRequest = "";
             if (code !== 0) {
                 try { root.message = JSON.parse(operationOutput.text).error || "Network action failed."; }
-                catch (_error) { root.message = "Network action failed."; }
+                catch (_error) {
+                    root.message = _status !== 0 ? "Network helper stopped unexpectedly. Try again."
+                        : "Network action failed.";
+                    console.warn("Network helper failed (exit " + code + ", status " + _status + ")");
+                }
             }
             refresh.running = true;
         }
     }
 
-    Timer { interval: 2000; repeat: true; running: true; triggeredOnStart: true; onTriggered: refresh.running = true }
+    Timer {
+        interval: 2000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: if (!operation.running && !root.pendingRequest && !root.passwordNetwork) refresh.running = true
+    }
     Timer { id: forgetTimeout; interval: 4000; onTriggered: root.forgetPath = "" }
 
     component LabelText: Text {
@@ -259,7 +271,12 @@ ShellRoot {
                                 id: row
                                 required property int index
                                 required property var modelData
-                                function activate() { if (primary.enabled) primary.clicked(); }
+                                function activate() {
+                                    if (!primary.enabled) return;
+                                    const entry = row.modelData;
+                                    if (entry.active) root.submit("disconnect", root.wifi);
+                                    else root.connectTo(entry);
+                                }
                                 readonly property bool confirmForget: root.forgetPath === modelData.path
                                 width: networks.width - 10
                                 height: 56
@@ -295,10 +312,7 @@ ShellRoot {
                                         text: row.modelData.active ? "Disconnect" : "Connect"
                                         enabled: !operation.running && !!(row.modelData.active || row.modelData.saved || row.modelData.mode)
                                         accented: !row.modelData.active
-                                        onClicked: {
-                                            if (row.modelData.active) root.submit("disconnect", root.wifi);
-                                            else root.connectTo(row.modelData);
-                                        }
+                                        onClicked: row.activate()
                                     }
                                     ActionButton {
                                         visible: row.modelData.saved
