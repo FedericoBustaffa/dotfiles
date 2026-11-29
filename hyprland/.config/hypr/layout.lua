@@ -1,15 +1,5 @@
 -- ~/.config/hypr/layout.lua
 
--- Double monitor: workspaces 1-5 on DP-2, 6-10 on DP-1.
--- The old .conf needed 10 near-identical lines; Lua turns it into a loop
--- (this is exactly the kind of thing the Lua config is meant to simplify).
-for i = 1, 5 do
-	hl.workspace_rule({ workspace = tostring(i), monitor = "DP-2" })
-end
-for i = 6, 10 do
-	hl.workspace_rule({ workspace = tostring(i), monitor = "DP-1" })
-end
-
 hl.config({
 	-- See https://wiki.hypr.land/Configuring/Dwindle-Layout/
 	dwindle = {
