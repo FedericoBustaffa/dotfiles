@@ -16,7 +16,7 @@ Keep changes small and machine-specific settings local. Read the nearest
 - Do not force-push, discard local edits, or stage unrelated files. Prefer
   read-only checks and keep test changes isolated.
 
-## Research and document reading
+## Research and Document Reading
 
 - This repo authorizes read-only subagents for web research and substantial
   document reading (such as PDFs, manuals, or comparing several references). Use
