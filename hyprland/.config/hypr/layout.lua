@@ -1,5 +1,10 @@
 -- ~/.config/hypr/layout.lua
 
+-- Desktop workspace assignments are optional and independent of display geometry.
+if package.searchpath("workspaces-local", package.path) then
+	require("workspaces-local")
+end
+
 hl.config({
 	-- See https://wiki.hypr.land/Configuring/Dwindle-Layout/
 	dwindle = {

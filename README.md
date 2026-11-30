@@ -41,6 +41,17 @@ pulling the migration on another computer**, back up its existing `monitors.lua`
 outside the checkout (Git removes the formerly tracked copy when updating),
 then restore it to `~/.config/hypr/monitors.lua` after pulling and running Stow.
 
+For fixed workspace assignments on a workstation, put the rules in the optional,
+Git-ignored `~/.config/hypr/workspaces-local.lua`. Display settings does not touch
+that file. Leave it absent on a laptop that already manages its own docking and
+lid behavior. For example, on a desktop with `DP-2` and `DP-1`:
+
+```lua
+for id = 1, 10 do
+    hl.workspace_rule({ workspace = tostring(id), monitor = id <= 5 and "DP-2" or "DP-1" })
+end
+```
+
 ## Quickshell
 
 - Bar
