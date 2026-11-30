@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
@@ -112,9 +113,9 @@ Scope {
         id: card
         required property Notification entry
         property bool selected: false
-        readonly property string connectivityGlyph: entry?.appName !== "Connectivity" ? ""
-            : entry.appIcon === "bluetooth" ? "󰂯"
-            : entry.appIcon === "network-wireless" ? "󰖩" : ""
+        readonly property string connectivityIcon: entry?.appName !== "Connectivity" ? ""
+            : entry.summary.startsWith("Bluetooth ") ? "bluetooth"
+            : entry.summary.startsWith("Wi-Fi ") ? "wifi" : ""
         implicitHeight: content.implicitHeight + 20
         radius: 10
         color: Theme.raised
@@ -147,23 +148,38 @@ Scope {
             RowLayout {
                 Layout.fillWidth: true
                 Rectangle {
-                    visible: !!card.connectivityGlyph
+                    visible: !!card.connectivityIcon
                     Layout.preferredWidth: 52
                     Layout.preferredHeight: 52
                     radius: 10
                     color: Theme.dockHover
-                    CenteredGlyph {
-                        text: card.connectivityGlyph
-                        color: Theme.accent
-                        font.pixelSize: 32
+                    Shape {
+                        anchors.centerIn: parent
+                        // Antialias the vector edges at the output's fractional scale.
+                        preferredRendererType: Shape.CurveRenderer
+                        width: 24
+                        height: 24
+                        scale: 1.35
+                        ShapePath {
+                            strokeColor: Theme.accent
+                            strokeWidth: 2
+                            capStyle: ShapePath.RoundCap
+                            joinStyle: ShapePath.RoundJoin
+                            fillColor: "transparent"
+                            PathSvg {
+                                path: card.connectivityIcon === "bluetooth"
+                                    ? "M 6,7 L 18,17 L 12,22 L 12,2 L 18,7 L 6,17"
+                                    : "M 2,8 Q 12,0 22,8 M 5,12 Q 12,6.5 19,12 M 8,16 Q 12,13 16,16 M 11.9,20 L 12.1,20"
+                            }
+                        }
                     }
                 }
                 Image {
-                    visible: !card.connectivityGlyph && status === Image.Ready
+                    visible: !card.connectivityIcon && status === Image.Ready
                     Layout.preferredWidth: 36
                     Layout.preferredHeight: 36
                     fillMode: Image.PreserveAspectFit
-                    source: card.connectivityGlyph ? "" : card.entry?.image
+                    source: card.connectivityIcon ? "" : card.entry?.image
                         || (card.entry?.appIcon ? Quickshell.iconPath(card.entry.appIcon, true) : "")
                 }
                 ColumnLayout {

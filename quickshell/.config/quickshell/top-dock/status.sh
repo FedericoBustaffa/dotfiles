@@ -51,6 +51,9 @@ fi
 for device in /sys/class/power_supply/*; do
     [[ -r "$device/type" && -r "$device/capacity" && $(<"$device/type") == Battery ]] || continue
     printf 'battery=%s%%\n' "$(<"$device/capacity")"
+    if [[ -r "$device/status" ]]; then
+        printf 'batteryState=%s\n' "$(<"$device/status")"
+    fi
     break
 done
 exit 0

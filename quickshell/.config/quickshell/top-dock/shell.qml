@@ -103,15 +103,15 @@ ShellRoot {
     property var connectedWifi: null
     property var connectedBluetooth: null
 
-    function notifyConnectionChanges(previous, current, kind, icon) {
+    function notifyConnectionChanges(previous, current, kind) {
         if (previous === null) return;
         for (const [id, name] of Object.entries(previous)) {
             if (!(id in current))
-                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "-i", icon, "--", kind + " disconnected", name]);
+                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "--", kind + " disconnected", name]);
         }
         for (const [id, name] of Object.entries(current)) {
             if (!(id in previous))
-                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "-i", icon, "--", kind + " connected", name]);
+                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "--", kind + " connected", name]);
         }
     }
 
@@ -120,7 +120,7 @@ ShellRoot {
         for (const entry of savedBluetooth) {
             if (entry.active) active[entry.device.address] = entry.name;
         }
-        notifyConnectionChanges(connectedBluetooth, active, "Bluetooth", "bluetooth");
+        notifyConnectionChanges(connectedBluetooth, active, "Bluetooth");
         connectedBluetooth = active;
     }
 
@@ -143,7 +143,7 @@ ShellRoot {
                         for (const entry of data) {
                             if (entry.wifi && entry.active) active[entry.uuid] = entry.name;
                         }
-                        root.notifyConnectionChanges(root.connectedWifi, active, "Wi-Fi", "network-wireless");
+                        root.notifyConnectionChanges(root.connectedWifi, active, "Wi-Fi");
                         root.connectedWifi = active;
                     } else if (data?.error) root.networkError = data.error;
                 } catch (_) { root.networkError = "Could not read saved networks."; }
@@ -453,14 +453,20 @@ ShellRoot {
                     }
                 }
                 DockReadout {
+                    readonly property bool charging: root.status.batteryState === "Charging"
+                    readonly property int level: parseInt(root.status.battery ?? "0", 10) || 0
                     visible: !!root.status.battery
-                    icon: "󰁹"
+                    icon: {
+                        if (charging) return "󰂄";
+                        const levels = ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"];
+                        return levels[Math.max(0, Math.min(10, Math.ceil(level / 10)))];
+                    }
                     iconColor: Theme.dockGlyph
                     highlightOnHover: true
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 24
                     text: root.status.battery ?? ""
-                    hint: "Battery"
+                    hint: "Battery: " + text + (charging ? ", charging" : "")
                 }
             }
         }
