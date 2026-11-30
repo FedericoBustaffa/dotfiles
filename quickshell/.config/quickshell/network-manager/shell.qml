@@ -64,8 +64,9 @@ ShellRoot {
             try {
                 const result = JSON.parse(statusOutput.text);
                 if (code !== 0 || result.error) throw new Error(result.error || "Could not read network status.");
+                // Replacing the list model destroys its buttons, so don't do it mid-click.
                 if (!operation.running && !root.pendingRequest && !root.passwordNetwork
-                    && root.snapshotJson !== statusOutput.text) {
+                    && !networkPress.active && root.snapshotJson !== statusOutput.text) {
                     const selected = networks.currentItem?.modelData;
                     const wasFocused = networks.activeFocus;
                     root.snapshotJson = statusOutput.text;
@@ -260,6 +261,9 @@ ShellRoot {
                             clip: true
                             spacing: 6
                             model: root.snapshot?.wifiEnabled ? (root.wifi?.networks ?? []) : []
+                            PointHandler {
+                                id: networkPress
+                            }
                             activeFocusOnTab: count > 0
                             keyNavigationEnabled: true
                             Keys.onReturnPressed: currentItem?.activate()

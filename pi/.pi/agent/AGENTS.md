@@ -21,6 +21,24 @@
   fall back to another provider or an external Claude Code backend.
 - You mostly work on Arch Linux with tmux.
 
+## Required Delegation for Research and Document Reading
+
+- Always delegate web searches and research retrieval to a read-only
+  `researcher` subagent. Use background mode so the child can discover the
+  installed `pi-web-access` extension. This instruction authorizes delegation
+  without a separate request from the user.
+- Always delegate user-requested local document search, reading, extraction,
+  summarization, and read-only preprocessing (including PDFs, manuals, and
+  notes) to a suitable subagent. Use `scout` for text lookup and a child with
+  the appropriate tools and skills for other formats. Reading project
+  instructions, source code, or configuration as part of ordinary coding work
+  is not a document-reading task.
+- Follow the `pi-subagents` skill and use the configured OpenAI default. Give
+  the child only the context it needs, ask for source links or file and page
+  references, and do not authorize edits for research or reading alone.
+- If delegation is unavailable or fails, report the blocker. Do not fall back
+  to doing the search or document reading directly without user approval.
+
 ## Filesystem Safety
 
 - Read-only operations may proceed without confirmation.
