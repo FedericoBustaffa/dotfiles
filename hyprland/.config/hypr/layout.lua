@@ -19,7 +19,7 @@ hl.config({
 
 	-- hyprscrolling plugin layout (see plugins.lua for the plugin block)
 	scrolling = {
-		column_width = 0.5,
+		column_width = 1.0,
 		explicit_column_widths = "0.5, 0.75, 1.0",
 		fullscreen_on_one_column = true,
 		focus_fit_method = 1,
