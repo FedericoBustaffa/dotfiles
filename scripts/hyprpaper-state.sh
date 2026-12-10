@@ -64,7 +64,7 @@ case "${1:-}" in
         if path=$(saved_wallpaper); then
             export HYPRLOCK_WALLPAPER="$path"
         fi
-        exec hyprlock
+        exec hyprlock --grace 0 --immediate-render --no-fade-in
         ;;
     apply)
         path="${2:-}"

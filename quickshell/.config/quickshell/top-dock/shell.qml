@@ -107,11 +107,11 @@ ShellRoot {
         if (previous === null) return;
         for (const [id, name] of Object.entries(previous)) {
             if (!(id in current))
-                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "--", kind + " disconnected", name]);
+                Quickshell.execDetached(["notify-send", "--transient", "-a", "Connectivity", "--", kind + " disconnected", name]);
         }
         for (const [id, name] of Object.entries(current)) {
             if (!(id in previous))
-                Quickshell.execDetached(["notify-send", "-a", "Connectivity", "--", kind + " connected", name]);
+                Quickshell.execDetached(["notify-send", "--transient", "-a", "Connectivity", "--", kind + " connected", name]);
         }
     }
 

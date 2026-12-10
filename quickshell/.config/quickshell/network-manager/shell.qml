@@ -278,6 +278,10 @@ ShellRoot {
                                 function activate() {
                                     if (!primary.enabled) return;
                                     const entry = row.modelData;
+                                    if (!entry.active && !entry.saved && !entry.mode) {
+                                        card.dismiss(() => Quickshell.execDetached(["nm-connection-editor"]));
+                                        return;
+                                    }
                                     if (entry.active) root.submit("disconnect", root.wifi);
                                     else root.connectTo(entry);
                                 }
@@ -313,8 +317,8 @@ ShellRoot {
                                     ActionButton {
                                         id: primary
                                         onActiveFocusChanged: if (activeFocus) networks.currentIndex = row.index
-                                        text: row.modelData.active ? "Disconnect" : "Connect"
-                                        enabled: !operation.running && !!(row.modelData.active || row.modelData.saved || row.modelData.mode)
+                                        text: row.modelData.active ? "Disconnect" : row.modelData.saved || row.modelData.mode ? "Connect" : "Advanced…"
+                                        enabled: !operation.running
                                         accented: !row.modelData.active
                                         onClicked: row.activate()
                                     }
