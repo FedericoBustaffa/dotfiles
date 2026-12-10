@@ -1,0 +1,10 @@
+# Reference only; not installed by bootstrap. Keep GDM enabled while previewing.
+# For a future migration: install greetd and cage, verify the greeter account,
+# and copy greeter/shell.qml into a root-owned /etc/greetd/quickshell/ directory.
+# Never point the login service at a user's editable checkout.
+[terminal]
+vt = 1
+
+[default_session]
+user = "greeter"
+command = "/usr/bin/cage -- /usr/bin/quickshell -p /etc/greetd/quickshell"
