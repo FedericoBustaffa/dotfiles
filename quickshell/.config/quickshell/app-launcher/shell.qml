@@ -11,6 +11,8 @@ import "./theme/Fuzzy.js" as Fuzzy
 ShellRoot {
     id: root
     readonly property var commands: [
+        { name: "Preview login screen", icon: "user-available", keywords: ["login", "greeter", "greetd"],
+            command: ["env", "QS_GREETER_PREVIEW=1", "quickshell", "-n", "-p", Quickshell.shellDir + "/../greeter"] },
         { name: "Display settings", icon: "video-display", keywords: ["screen", "monitor", "resolution", "scale"],
             command: ["python", Quickshell.env("HOME") + "/dotfiles/scripts/display-settings.py"] },
         { name: "Theme picker", icon: "preferences-desktop-theme", menu: "theme", keywords: ["appearance", "colors", "palette"] },

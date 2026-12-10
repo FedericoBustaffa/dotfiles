@@ -102,6 +102,7 @@ yay -S --noconfirm --needed "${yay_pkgs[@]}"
 media_pkgs=(
     bluez
     bluez-tools
+    bluez-utils
     pipewire
     pipewire-alsa
     pipewire-pulse

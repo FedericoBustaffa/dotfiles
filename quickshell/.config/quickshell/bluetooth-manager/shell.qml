@@ -277,13 +277,14 @@ ShellRoot {
                         LabelText {
                             Layout.fillWidth: true
                             color: root.muted
-                            text: "For devices that require a PIN or passkey"
+                            text: "Use bluetoothctl for PIN or passkey pairing"
+                            wrapMode: Text.Wrap
                         }
                         ActionButton {
-                            text: "PIN pairing…"
+                            text: "Pair in terminal…"
                             enabled: root.adapter?.enabled ?? false
                             onClicked: {
-                                Quickshell.execDetached(["overskride"]);
+                                Quickshell.execDetached(["kitty", "--", "bluetoothctl"]);
                                 root.dismiss();
                             }
                         }
