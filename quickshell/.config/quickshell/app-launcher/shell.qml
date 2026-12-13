@@ -46,6 +46,8 @@ ShellRoot {
                 ? ["env", "QUICKSHELL_PALETTE_PARENT=" + query, "quickshell", "-n", "-p", base + "/" + app.menu]
                 : ["quickshell", "ipc", "-p", base + "/top-dock", "call", "notifications", "openFromPalette", query]);
             Quickshell.execDetached(command);
+        } else if (app.id === "com.anthropic.Claude") {
+            Quickshell.execDetached([...app.command, "--password-store=gnome-libsecret"]);
         } else if (app.runInTerminal) {
             Quickshell.execDetached({ command: ["kitty", "--", ...app.command], workingDirectory: app.workingDirectory });
         } else {
