@@ -21,39 +21,19 @@ alias wpswitcher="~/dotfiles/scripts/wallpaper.sh"
 # env variables
 export PATH=$PATH:$HOME/.local/bin/
 export PATH=$PATH:$HOME/.cargo/bin/
-export TYPST_PACKAGE_PATH="$HOME/dev/vault/packages/"
+# export TYPST_PACKAGE_PATH="$HOME/dev/vault/packages/"
 
 export EDITOR=nvim
 export TERM=xterm-256color
 
-
 # open pdf files inside university folder
 fzf_uni() {
-    DIR="$HOME/OneDrive/master/"
+    DIR="$HOME/dev/univault/Materials/"
     FILE=$(find "$DIR" -type f -name "*.pdf" | fzf)
 
     if [[ -n "$FILE" ]]; then
         nohup sioyek --new-window "$FILE" &>/dev/null &
         # nohup zathura "$FILE" &>/dev/null &
-    fi
-}
-
-fzf_vault() {
-    DIR="$HOME/notes/"
-    FILE=$(find "$DIR" -type f -name "*.pdf" | fzf)
-
-    if [[ -n "$FILE" ]]; then
-        nohup sioyek --new-window "$FILE" &>/dev/null &
-        # nohup zathura "$FILE" &>/dev/null &
-    fi
-}
-
-fzf_recordings() {
-    DIR="$HOME/recordings/"
-    FILE=$(find "$DIR" -type f | fzf)
-
-    if [[ -n "$FILE" ]]; then
-        nohup mpv "$FILE" &>/dev/null &
     fi
 }
 
