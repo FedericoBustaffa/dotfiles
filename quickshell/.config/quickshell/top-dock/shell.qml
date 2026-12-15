@@ -309,6 +309,23 @@ ShellRoot {
         onTriggered: statusProcess.running = true
     }
 
+    readonly property int lowBatteryThreshold: 20
+    readonly property int batteryLevel: parseInt(status.battery ?? "", 10)
+    readonly property bool batteryLow: !isNaN(batteryLevel) && batteryLevel <= lowBatteryThreshold
+        && status.batteryState !== "Charging" && status.batteryState !== "Full"
+    property bool lowBatteryNotified: false
+
+    onBatteryLowChanged: {
+        if (batteryLow && !lowBatteryNotified) {
+            lowBatteryNotified = true;
+            Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Battery",
+                "--", "Battery low", "Charge level is " + batteryLevel + "%. Plug in the charger."]);
+        } else if (!batteryLow && (isNaN(batteryLevel) || batteryLevel > lowBatteryThreshold
+                || status.batteryState === "Charging")) {
+            lowBatteryNotified = false;
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -458,15 +475,17 @@ ShellRoot {
                     visible: !!root.status.battery
                     icon: {
                         if (charging) return "󰂄";
+                        if (root.batteryLow) return "󰂃";
                         const levels = ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"];
                         return levels[Math.max(0, Math.min(10, Math.ceil(level / 10)))];
                     }
-                    iconColor: Theme.dockGlyph
+                    iconColor: root.batteryLow ? Theme.errorText : Theme.dockGlyph
+                    textColor: root.batteryLow ? Theme.errorText : Theme.foreground
                     highlightOnHover: true
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 24
                     text: root.status.battery ?? ""
-                    hint: "Battery: " + text + (charging ? ", charging" : "")
+                    hint: "Battery: " + text + (charging ? ", charging" : root.batteryLow ? ", low" : "")
                 }
             }
         }
