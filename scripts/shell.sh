@@ -28,12 +28,12 @@ export TERM=xterm-256color
 
 # open pdf files inside university folder
 fzf_uni() {
-    DIR="$HOME/dev/univault/Materials/"
-    FILE=$(find "$DIR" -type f -name "*.pdf" | fzf)
+    DIR="$HOME/OneDrive/master/"
+    FILE=$(cd "$DIR" && find . -type f -name "*.pdf" | sed 's|^\./||' | fzf)
 
     if [[ -n "$FILE" ]]; then
-        nohup sioyek --new-window "$FILE" &>/dev/null &
-        # nohup zathura "$FILE" &>/dev/null &
+        nohup sioyek --new-window "$DIR$FILE" &>/dev/null &
+        # nohup zathura "$DIR$FILE" &>/dev/null &
     fi
 }
 
