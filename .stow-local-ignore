@@ -1,6 +1,5 @@
 \.git
 .gitignore
 
-nvim/.config/nvim/lazy-lock.json
 hyprland/.config/hypr/monitors.conf
 

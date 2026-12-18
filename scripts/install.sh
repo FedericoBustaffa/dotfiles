@@ -187,6 +187,21 @@ if [ ! -d "${HOME}/.tmux/plugins/tpm" ]; then
     fi
 fi
 
+# Install Neovim config (separate private repo, needs GitHub SSH access)
+nvim_repo="${HOME}/nvim-config"
+nvim_link="${HOME}/.config/nvim"
+if [ ! -d "${nvim_repo}" ]; then
+    git clone git@github.com:FedericoBustaffa/nvim-config.git "${nvim_repo}"
+fi
+if [ ! -d "${nvim_repo}" ]; then
+    echo "neovim config not installed: set up GitHub SSH access and rerun" >&2
+elif [ -e "${nvim_link}" ] && [ ! -L "${nvim_link}" ]; then
+    echo "${nvim_link} already exists and is not a symlink: leaving it alone" >&2
+else
+    mkdir -p "${HOME}/.config"
+    ln -sfn "${nvim_repo}" "${nvim_link}"
+fi
+
 # Install dotfiles
 read -rp "do you want to bootstrap dotfiles? [y/N]: " choice
 choice=${choice:-n}

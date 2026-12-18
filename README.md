@@ -1,6 +1,6 @@
 # Dotfiles
 
-Dotfiles for Arch Linux configuration, including Hyprland and Neovim.
+Dotfiles for Arch Linux configuration, including Hyprland.
 
 ## TODO
 
@@ -78,6 +78,20 @@ end
 - Lock screen
 
 ## Neovim
+
+The Neovim configuration lives in its own repository,
+[nvim-config](https://github.com/FedericoBustaffa/nvim-config).
+`scripts/install.sh` clones it to `~/nvim-config` and links `~/.config/nvim` to
+it. The dotfiles sync does not cover it: commit, push, and pull it separately.
+
+On a machine that used the old copy in this repo, run:
+
+```sh
+git clone git@github.com:FedericoBustaffa/nvim-config.git ~/nvim-config
+ln -sfn ~/nvim-config ~/.config/nvim
+```
+
+TODO:
 
 - Better
 - Debugger
