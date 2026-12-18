@@ -9,8 +9,12 @@ third-party components.
 
 ## Dotfiles sync
 
-At startup, Hyprland fetches `origin/master` and fast-forwards a clean
-checkout at `~/dotfiles`. It doesn't commit or push local edits at startup.
+`scripts/dotsync.sh` syncs this repository and the Neovim config in
+`~/nvim-config`. Each is committed and pushed separately, so a problem in one
+doesn't stop the other. A missing `~/nvim-config` is skipped.
+
+At startup, Hyprland fetches `origin/master` and fast-forwards clean checkouts
+of both. It doesn't commit or push local edits at startup.
 
 To also publish tracked edits at logout, enable the optional user service
 from a running Hyprland session:
@@ -19,8 +23,8 @@ from a running Hyprland session:
 systemctl --user enable --now "$HOME/dotfiles/scripts/dotfiles-sync.service"
 ```
 
-The service fetches `origin/master` at desktop login and fast-forwards a clean
-checkout. At logout, shutdown, or reboot it commits tracked edits and pushes to
+The service fetches `origin/master` at desktop login and fast-forwards clean
+checkouts. At logout, shutdown, or reboot it commits tracked edits and pushes to
 GitHub. Review and stage new files yourself before they can be included. The
 service needs non-interactive GitHub SSH access. If the push fails (for example,
 when offline or if branches diverge), your commit stays local; reconcile any
@@ -82,7 +86,7 @@ end
 The Neovim configuration lives in its own repository,
 [nvim-config](https://github.com/FedericoBustaffa/nvim-config).
 `scripts/install.sh` clones it to `~/nvim-config` and links `~/.config/nvim` to
-it. The dotfiles sync does not cover it: commit, push, and pull it separately.
+it. The dotfiles sync above covers it too.
 
 On a machine that used the old copy in this repo, run:
 
