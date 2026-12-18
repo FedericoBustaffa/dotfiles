@@ -17,6 +17,7 @@ cli_pkgs=(
     power-profiles-daemon
     npm
     nodejs
+    github-cli
     less
     yarn
     bat
